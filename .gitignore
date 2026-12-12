@@ -1,0 +1,19 @@
+# Python caches and build products
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Virtual environments (ours lives in ~/.venvs, outside iCloud)
+.venv/
+venv/
+
+# Generated results: reproducible by rerunning the tool
+output/
+
+# Secrets and machine-specific files
+.env
+.DS_Store
+.vscode/

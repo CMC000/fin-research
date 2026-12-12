@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fin-research"
+version = "0.1.0"
+description = "Retrieve historical market data and calculate return and risk metrics."
+readme = "README.md"
+requires-python = ">=3.12"
+# Lower bound: oldest release line we develop against.
+# Upper bound: the next major version, which may contain breaking changes.
+dependencies = [
+    "yfinance>=1.8,<2",
+    "pandas>=3.1,<4",
+    "numpy>=2.5,<3",
+    "matplotlib>=3.11,<4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.2,<10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Tests marked "network" are skipped unless you run: pytest -m network
+addopts = "-ra --strict-markers -m 'not network'"
+markers = ["network: contacts Yahoo Finance; needs internet access"]
