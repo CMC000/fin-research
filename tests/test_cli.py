@@ -1,6 +1,7 @@
 """Tests for the whole command, including export. Only the download is faked."""
 
 import csv
+import re
 from datetime import datetime, timezone
 
 import pandas as pd
@@ -55,7 +56,8 @@ def test_run_writes_every_file(fake_download, tmp_path, capsys):
     assert float(rows[3]["ma_2"]) == pytest.approx(103.95)
 
     assert sorted(path.name for path in folder.iterdir()) == [
-        "drawdown.png", "price.png", "returns.png", "summary.csv", "timeseries.csv",
+        "drawdown.png", "price.png", "report.md",
+        "returns.png", "summary.csv", "timeseries.csv",
     ]
     (summary,) = read_csv(folder / "summary.csv")
     assert summary["ticker"] == "TEST"
@@ -78,6 +80,24 @@ def test_warnings_reach_the_screen_and_the_summary(fake_download, tmp_path, caps
     assert "Warning: The 50-day" in capsys.readouterr().err
     (summary,) = read_csv(tmp_path / "TEST_2024-01-01_2024-01-04" / "summary.csv")
     assert "The 50-day moving average is blank" in summary["warnings"]
+    report = (tmp_path / "TEST_2024-01-01_2024-01-04" / "report.md").read_text()
+    assert "- The 50-day moving average is blank" in report
+
+
+def test_report_agrees_with_the_results(fake_download, tmp_path):
+    options = ["--ma", "2", "--periods-per-year", "365", "--output", str(tmp_path)]
+    cli.main(["TEST", *DATES, *options])
+    folder = tmp_path / "TEST_2024-01-01_2024-01-04"
+    report = (folder / "report.md").read_text()
+    assert "| Return over the period | +8.9% |" in report
+    assert "| Annualized volatility | 220.6% |" in report  # 11.547% x sqrt(365)
+    assert "square root of 365" in report
+    assert "-10.0%, from 2024-01-02 to 2024-01-03" in report
+    assert "retrieved 2024-02-01 00:00 UTC" in report
+    assert "None of the automatic checks found a problem." in report
+    images = re.findall(r"\]\((.+?\.png)\)", report)
+    assert len(images) == 3
+    assert all((folder / image).exists() for image in images)
 
 
 def test_periods_per_year_is_used(fake_download, tmp_path):

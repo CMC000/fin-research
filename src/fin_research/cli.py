@@ -13,7 +13,7 @@ from fin_research import __version__
 from fin_research.analysis import Analysis, analyze
 from fin_research.data import fetch_prices
 from fin_research.errors import FinResearchError, InvalidInputError
-from fin_research.export import create_run_folder, write_csvs
+from fin_research.export import create_run_folder, write_csvs, write_report
 from fin_research.metrics import TRADING_DAYS_PER_YEAR
 from fin_research.plots import write_charts
 from fin_research.quality import check_prices
@@ -80,7 +80,11 @@ def _run(options: argparse.Namespace) -> tuple[Analysis, list[Path]]:
 
     folder = create_run_folder(options.output, analysis)
     logger.debug("Writing results to %s", folder)
-    files = write_csvs(analysis, folder) + write_charts(analysis, folder)
+    files = [
+        *write_csvs(analysis, folder),
+        *write_charts(analysis, folder),
+        write_report(analysis, folder),
+    ]
     return analysis, files
 
 
