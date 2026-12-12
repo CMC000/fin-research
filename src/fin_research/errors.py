@@ -27,3 +27,7 @@ class NoDataError(DataSourceError):
 
 class RateLimitError(DataSourceError):
     """The provider is refusing requests because too many were made."""
+
+
+class DataQualityError(FinResearchError):
+    """The downloaded prices cannot give meaningful results."""
