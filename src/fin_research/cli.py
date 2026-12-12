@@ -15,6 +15,7 @@ from fin_research.data import fetch_prices
 from fin_research.errors import FinResearchError, InvalidInputError
 from fin_research.export import create_run_folder, write_csvs
 from fin_research.metrics import TRADING_DAYS_PER_YEAR
+from fin_research.plots import write_charts
 from fin_research.quality import check_prices
 from fin_research.validation import (
     last_complete_date,
@@ -79,7 +80,8 @@ def _run(options: argparse.Namespace) -> tuple[Analysis, list[Path]]:
 
     folder = create_run_folder(options.output, analysis)
     logger.debug("Writing results to %s", folder)
-    return analysis, write_csvs(analysis, folder)
+    files = write_csvs(analysis, folder) + write_charts(analysis, folder)
+    return analysis, files
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -143,7 +145,7 @@ def _print_results(analysis: Analysis, files: list[Path]) -> None:
 
     print(f"{analysis.ticker}, {dates[0]:%Y-%m-%d} to {dates[-1]:%Y-%m-%d}")
     print(f"  Trading days           {len(dates)}")
-    print(f"  Return over period     {analysis.period_return:+.1%}")
+    print(f"  Return over period     {analysis.period_return:+,.1%}")
     print(f"  Annualized volatility  {analysis.annualized_volatility:.1%}")
     print(f"  Maximum drawdown       {fall}")
     print("Saved:")

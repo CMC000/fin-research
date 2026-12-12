@@ -93,6 +93,12 @@ def test_zero_window_is_rejected():
         validate_windows([50, 0])
 
 
+def test_too_many_windows_are_rejected():
+    assert len(validate_windows([5, 10, 20, 50])) == 4
+    with pytest.raises(InvalidInputError, match="at most 4"):
+        validate_windows([5, 10, 20, 50, 100])
+
+
 def test_periods_per_year_limits():
     assert validate_periods_per_year(365) == 365
     for periods in (0, 367):

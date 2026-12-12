@@ -2,8 +2,8 @@
 
 Retrieves historical market data for a ticker and calculates return and risk metrics.
 
-**Status:** early development. The command and CSV export work. Charts and the
-written report are still to come.
+**Status:** early development. The command, CSV export and charts work. The
+written report is still to come.
 
 ## Setup (macOS, Python 3.12 or newer)
 

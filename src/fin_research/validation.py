@@ -15,6 +15,9 @@ _TICKER_PATTERN = re.compile(r"\^?[A-Z0-9][A-Z0-9.=-]{0,19}")
 # yfinance would treat this shape as an ISIN and look up a different symbol.
 _ISIN_PATTERN = re.compile(r"[A-Z]{2}[A-Z0-9]{9}[0-9]")
 
+# More lines than this make the price chart hard to read.
+MAX_WINDOWS = 4
+
 
 @dataclass(frozen=True)
 class DateRange:
@@ -79,6 +82,8 @@ def validate_windows(windows: Iterable[int]) -> list[int]:
     unique = sorted(set(windows))
     if unique and unique[0] < 1:
         raise InvalidInputError("Moving-average windows must be 1 day or longer.")
+    if len(unique) > MAX_WINDOWS:
+        raise InvalidInputError(f"Use at most {MAX_WINDOWS} moving averages.")
     return unique
 
 

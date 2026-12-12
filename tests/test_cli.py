@@ -38,7 +38,7 @@ def read_csv(path):
         return list(csv.DictReader(file))
 
 
-def test_run_writes_both_csvs(fake_download, tmp_path, capsys):
+def test_run_writes_every_file(fake_download, tmp_path, capsys):
     code = cli.main(["test", *DATES, "--ma", "2", "--output", str(tmp_path)])
     assert code == 0
 
@@ -54,6 +54,9 @@ def test_run_writes_both_csvs(fake_download, tmp_path, capsys):
     assert float(rows[3]["drawdown"]) == pytest.approx(-0.01)
     assert float(rows[3]["ma_2"]) == pytest.approx(103.95)
 
+    assert sorted(path.name for path in folder.iterdir()) == [
+        "drawdown.png", "price.png", "returns.png", "summary.csv", "timeseries.csv",
+    ]
     (summary,) = read_csv(folder / "summary.csv")
     assert summary["ticker"] == "TEST"
     assert summary["trading_days"] == "4"
