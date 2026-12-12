@@ -31,3 +31,7 @@ class RateLimitError(DataSourceError):
 
 class DataQualityError(FinResearchError):
     """The downloaded prices cannot give meaningful results."""
+
+
+class ExportError(FinResearchError):
+    """The results could not be written to disk."""

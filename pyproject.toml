@@ -20,6 +20,9 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=9.2,<10"]
 
+[project.scripts]
+fin-research = "fin_research.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

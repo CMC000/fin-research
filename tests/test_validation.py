@@ -9,6 +9,7 @@ from fin_research.validation import (
     normalize_ticker,
     parse_date,
     validate_date_range,
+    validate_periods_per_year,
     validate_windows,
 )
 
@@ -90,3 +91,10 @@ def test_windows_are_sorted_and_unique():
 def test_zero_window_is_rejected():
     with pytest.raises(InvalidInputError, match="1 day"):
         validate_windows([50, 0])
+
+
+def test_periods_per_year_limits():
+    assert validate_periods_per_year(365) == 365
+    for periods in (0, 367):
+        with pytest.raises(InvalidInputError, match="between 1 and 366"):
+            validate_periods_per_year(periods)

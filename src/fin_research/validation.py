@@ -80,3 +80,10 @@ def validate_windows(windows: Iterable[int]) -> list[int]:
     if unique and unique[0] < 1:
         raise InvalidInputError("Moving-average windows must be 1 day or longer.")
     return unique
+
+
+def validate_periods_per_year(periods: int) -> int:
+    """Check the number of trading days used to annualize volatility."""
+    if not 1 <= periods <= 366:
+        raise InvalidInputError("Periods per year must be between 1 and 366.")
+    return periods
