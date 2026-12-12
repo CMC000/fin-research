@@ -1,0 +1,38 @@
+# Runs the offline tests on a clean Linux machine, so that a problem is noticed
+# even if someone forgets to run pytest before pushing.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # Adds a "Run workflow" button on GitHub.
+
+# The job only needs to read the code, so it gets no other access.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+
+      - name: Install the project
+        run: |
+          python -m pip install -r requirements-lock.txt
+          python -m pip install -e ".[dev]"
+
+      # Live Yahoo tests are left out on purpose: an outage or rate limit at
+      # Yahoo would fail the run even though our code had not changed.
+      - name: Run the offline tests
+        run: pytest

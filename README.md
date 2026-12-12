@@ -106,6 +106,8 @@ pytest              # offline
 pytest -m network   # contacts Yahoo Finance
 ```
 
+GitHub Actions runs the offline tests on every push to `main` and every pull request.
+
 ## Troubleshooting
 
 | Problem | What to do |
